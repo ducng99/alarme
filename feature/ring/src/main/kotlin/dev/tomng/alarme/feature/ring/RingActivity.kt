@@ -13,6 +13,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import dagger.hilt.android.AndroidEntryPoint
 import dev.tomng.alarme.core.alarmengine.notifications.AlarmNotifications
 import dev.tomng.alarme.core.alarmengine.poweroff.PowerOffBlockerController
@@ -116,8 +117,8 @@ class RingActivity : ComponentActivity() {
         setContent {
             AlarmeTheme {
                 val state by sessionStore.state.collectAsState()
-                val missionHaptics by
-                    settings.settings.map { it.missionHaptics }.collectAsState(initial = true)
+                val hapticsFlow = remember { settings.settings.map { it.missionHaptics } }
+                val missionHaptics by hapticsFlow.collectAsState(initial = true)
                 CompositionLocalProvider(LocalMissionHapticsEnabled provides missionHaptics) {
                     RingScreen(state = state, callbacks = callbacks)
                 }
