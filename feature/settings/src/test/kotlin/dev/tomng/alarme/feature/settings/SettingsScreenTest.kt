@@ -100,6 +100,7 @@ class SettingsScreenTest {
             )
         }
 
+        compose.onNodeWithTag("settings_screen").performScrollToNode(hasTestTag("open_permissions"))
         compose.onNodeWithTag("open_permissions").performClick()
 
         assertThat(opened).isTrue()

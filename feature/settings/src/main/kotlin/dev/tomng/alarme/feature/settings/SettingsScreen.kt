@@ -23,6 +23,7 @@ import androidx.compose.material.icons.outlined.PowerSettingsNew
 import androidx.compose.material.icons.outlined.PriorityHigh
 import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.material.icons.outlined.Vibration
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -179,6 +180,17 @@ private fun SoundGroup(sound: SoundSettingsState, callbacks: SettingsCallbacks) 
                     onLimitChange = callbacks.onMissionMuteLimit,
                 )
             }
+        }
+        row { shapes ->
+            SwitchRow(
+                shapes = shapes,
+                title = stringResource(R.string.settings_mission_haptics),
+                supporting = stringResource(R.string.settings_mission_haptics_body),
+                icon = Icons.Outlined.Vibration,
+                checked = sound.missionHaptics,
+                onCheckedChange = callbacks.onToggleMissionHaptics,
+                modifier = Modifier.testTag("toggle_mission_haptics"),
+            )
         }
     }
 }

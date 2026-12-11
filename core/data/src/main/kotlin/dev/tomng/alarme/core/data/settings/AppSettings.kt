@@ -13,6 +13,7 @@ data class AppSettings(
     val muteLimit: Int = 3,
     val muteDuringMission: Boolean = true,
     val missionMuteLimit: Int = DEFAULT_MISSION_MUTE_LIMIT,
+    val missionHaptics: Boolean = true,
     val autoDismiss: AutoDismissOption = AutoDismissOption.Off,
     val audioOutput: AudioOutputPreference = AudioOutputPreference.ALARM_STREAM,
     val preventPowerOff: Boolean = false,

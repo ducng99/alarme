@@ -30,6 +30,8 @@ interface SettingsRepository {
 
     suspend fun setMissionMuteLimit(minutes: Int)
 
+    suspend fun setMissionHaptics(enabled: Boolean)
+
     suspend fun setAutoDismiss(option: AutoDismissOption)
 
     suspend fun setAudioOutput(output: AudioOutputPreference)
@@ -73,6 +75,10 @@ constructor(
     override suspend fun setMissionMuteLimit(minutes: Int) {
         require(minutes in MISSION_MUTE_LIMIT_RANGE) { "mission mute minutes out of range" }
         dataStore.edit { prefs -> prefs[MISSION_MUTE_LIMIT] = minutes }
+    }
+
+    override suspend fun setMissionHaptics(enabled: Boolean) {
+        dataStore.edit { prefs -> prefs[MISSION_HAPTICS] = enabled }
     }
 
     override suspend fun setAutoDismiss(option: AutoDismissOption) {
@@ -123,6 +129,7 @@ constructor(
             muteLimit = this[MUTE_LIMIT] ?: 3,
             muteDuringMission = this[MUTE_DURING_MISSION] ?: true,
             missionMuteLimit = this[MISSION_MUTE_LIMIT] ?: DEFAULT_MISSION_MUTE_LIMIT,
+            missionHaptics = this[MISSION_HAPTICS] ?: true,
             autoDismiss =
                 when (val minutes = this[AUTO_DISMISS_MINUTES]) {
                     null,
@@ -161,6 +168,7 @@ constructor(
         val MUTE_ENABLED = booleanPreferencesKey("mute_enabled")
         val MUTE_LIMIT = intPreferencesKey("mute_limit")
         val MUTE_DURING_MISSION = booleanPreferencesKey("mute_during_mission")
+        val MISSION_HAPTICS = booleanPreferencesKey("mission_haptics")
         val MISSION_MUTE_LIMIT = intPreferencesKey("mission_mute_limit")
         val AUTO_DISMISS_MINUTES = intPreferencesKey("auto_dismiss_minutes")
         val AUDIO_OUTPUT = stringPreferencesKey("audio_output")

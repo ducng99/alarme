@@ -9,6 +9,7 @@ import androidx.activity.addCallback
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -21,8 +22,10 @@ import dev.tomng.alarme.core.alarmengine.statemachine.RingSessionStore
 import dev.tomng.alarme.core.alarmengine.statemachine.RingStage
 import dev.tomng.alarme.core.alarmengine.statemachine.RingState
 import dev.tomng.alarme.core.common.time.AppClock
+import dev.tomng.alarme.core.data.repository.SettingsRepository
 import dev.tomng.alarme.core.designsystem.theme.AlarmeTheme
 import dev.tomng.alarme.core.model.mission.Mission
+import dev.tomng.alarme.feature.missions.ui.LocalMissionHapticsEnabled
 import dev.tomng.alarme.feature.ring.takeover.InsetsSystemBarsHider
 import dev.tomng.alarme.feature.ring.takeover.KeyVerdict
 import dev.tomng.alarme.feature.ring.takeover.RingKeyPolicy
@@ -36,6 +39,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 /**
@@ -50,6 +54,8 @@ class RingActivity : ComponentActivity() {
     @Inject lateinit var sessionStore: RingSessionStore
 
     @Inject lateinit var clock: AppClock
+
+    @Inject lateinit var settings: SettingsRepository
 
     @Inject lateinit var blocker: PowerOffBlockerController
 
@@ -110,7 +116,11 @@ class RingActivity : ComponentActivity() {
         setContent {
             AlarmeTheme {
                 val state by sessionStore.state.collectAsState()
-                RingScreen(state = state, callbacks = callbacks)
+                val missionHaptics by
+                    settings.settings.map { it.missionHaptics }.collectAsState(initial = true)
+                CompositionLocalProvider(LocalMissionHapticsEnabled provides missionHaptics) {
+                    RingScreen(state = state, callbacks = callbacks)
+                }
                 val holdScreenOn = RingTakeoverController.holdsScreenOn(state)
                 LaunchedEffect(holdScreenOn) {
                     takeover.holdScreenOn(this@RingActivity, holdScreenOn)

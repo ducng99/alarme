@@ -61,6 +61,8 @@ class FakeSettingsRepository(private val id: String = "dev1") : SettingsReposito
 
     override suspend fun setMissionMuteLimit(minutes: Int) = Unit
 
+    override suspend fun setMissionHaptics(enabled: Boolean) = Unit
+
     override suspend fun setAutoDismiss(option: AutoDismissOption) = Unit
 
     override suspend fun setAudioOutput(output: AudioOutputPreference) = Unit

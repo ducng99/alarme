@@ -107,6 +107,8 @@ private class RingtoneSettingsFake : dev.tomng.alarme.core.data.repository.Setti
 
     override suspend fun setMissionMuteLimit(minutes: Int) = Unit
 
+    override suspend fun setMissionHaptics(enabled: Boolean) = Unit
+
     override suspend fun setAutoDismiss(
         option: dev.tomng.alarme.core.model.alarm.AutoDismissOption,
     ) = Unit

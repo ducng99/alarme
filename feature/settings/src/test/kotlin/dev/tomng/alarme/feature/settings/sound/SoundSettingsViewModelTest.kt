@@ -36,6 +36,18 @@ class SoundSettingsViewModelTest {
             assertThat(settings.state.value.muteDuringMission).isFalse()
             assertThat(viewModel.state.value.muteDuringMission).isFalse()
         }
+
+    @Test
+    fun `toggling mission haptics persists and is reflected`() =
+        runTest(dispatcher) {
+            val viewModel = SoundSettingsViewModel(settings)
+            assertThat(viewModel.state.value.missionHaptics).isTrue()
+
+            viewModel.setMissionHaptics(false)
+
+            assertThat(settings.state.value.missionHaptics).isFalse()
+            assertThat(viewModel.state.value.missionHaptics).isFalse()
+        }
 }
 
 private class FakeSettings : SettingsRepository {
@@ -51,6 +63,10 @@ private class FakeSettings : SettingsRepository {
 
     override suspend fun setMissionMuteLimit(minutes: Int) {
         state.value = state.value.copy(missionMuteLimit = minutes)
+    }
+
+    override suspend fun setMissionHaptics(enabled: Boolean) {
+        state.value = state.value.copy(missionHaptics = enabled)
     }
 
     override suspend fun setAutoDismiss(option: AutoDismissOption) = Unit

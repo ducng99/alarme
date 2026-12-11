@@ -5,6 +5,7 @@ import android.os.VibrationAttributes
 import android.os.VibrationEffect
 import android.os.Vibrator
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 
@@ -12,7 +13,10 @@ import androidx.compose.ui.platform.LocalContext
  * Mission feedback buzzes. They use the alarm usage so the system touch-feedback setting does not
  * mute them while the alarm is ringing.
  */
-class MissionHaptics(context: Context) {
+/** Set by the host from the user's setting; mission screens buzz only while this is true. */
+val LocalMissionHapticsEnabled = compositionLocalOf { true }
+
+class MissionHaptics(context: Context, private val enabled: Boolean = true) {
 
     private val vibrator = context.getSystemService(Vibrator::class.java)
     private val attributes = VibrationAttributes.createForUsage(VibrationAttributes.USAGE_ALARM)
@@ -22,6 +26,7 @@ class MissionHaptics(context: Context) {
     fun error() = buzz(ERROR_MILLIS)
 
     private fun buzz(millis: Long) {
+        if (!enabled) return
         vibrator?.vibrate(
             VibrationEffect.createOneShot(millis, VibrationEffect.DEFAULT_AMPLITUDE),
             attributes,
@@ -37,5 +42,6 @@ class MissionHaptics(context: Context) {
 @Composable
 fun rememberMissionHaptics(): MissionHaptics {
     val context = LocalContext.current
-    return remember(context) { MissionHaptics(context) }
+    val enabled = LocalMissionHapticsEnabled.current
+    return remember(context, enabled) { MissionHaptics(context, enabled) }
 }

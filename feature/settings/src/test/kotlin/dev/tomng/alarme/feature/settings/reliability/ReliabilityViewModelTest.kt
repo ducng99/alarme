@@ -119,6 +119,8 @@ private class FakeSettings : SettingsRepository {
         state.value = state.value.copy(muteDuringMission = enabled)
     }
 
+    override suspend fun setMissionHaptics(enabled: Boolean) = Unit
+
     override suspend fun setMissionMuteLimit(minutes: Int) {
         state.value = state.value.copy(missionMuteLimit = minutes)
     }

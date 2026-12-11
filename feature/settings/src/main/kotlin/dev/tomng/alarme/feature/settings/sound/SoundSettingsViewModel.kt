@@ -15,6 +15,7 @@ import kotlinx.coroutines.launch
 data class SoundSettingsState(
     val muteDuringMission: Boolean = true,
     val missionMuteLimit: Int = DEFAULT_MISSION_MUTE_LIMIT,
+    val missionHaptics: Boolean = true,
 )
 
 @HiltViewModel
@@ -27,12 +28,17 @@ class SoundSettingsViewModel @Inject constructor(private val settings: SettingsR
                 SoundSettingsState(
                     muteDuringMission = it.muteDuringMission,
                     missionMuteLimit = it.missionMuteLimit,
+                    missionHaptics = it.missionHaptics,
                 )
             }
             .stateIn(viewModelScope, SharingStarted.Eagerly, SoundSettingsState())
 
     fun setMuteDuringMission(enabled: Boolean) {
         viewModelScope.launch { settings.setMuteDuringMission(enabled) }
+    }
+
+    fun setMissionHaptics(enabled: Boolean) {
+        viewModelScope.launch { settings.setMissionHaptics(enabled) }
     }
 
     fun setMissionMuteLimit(minutes: Int) {

@@ -382,6 +382,7 @@ private fun SettingsRoute(deps: AppDeps) {
                 onOpenDefaultSound = { nav.push(Screen.Picker(PickerTarget.Default)) },
                 onToggleMuteDuringMission = sound::setMuteDuringMission,
                 onMissionMuteLimit = sound::setMissionMuteLimit,
+                onToggleMissionHaptics = sound::setMissionHaptics,
                 onBack = { nav.pop() },
             ),
     )
