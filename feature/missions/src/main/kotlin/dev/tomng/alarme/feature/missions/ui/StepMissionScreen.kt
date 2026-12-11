@@ -37,13 +37,20 @@ fun StepMissionScreen(
     val progress by tracker.progress.collectAsState()
     val goal = mission.count.coerceAtLeast(1)
 
+    val haptics = rememberMissionHaptics()
+
     DisposableEffect(tracker) {
         tracker.start()
         onDispose { tracker.stop() }
     }
 
     LaunchedEffect(progress.count) { if (progress.count > 0) callbacks.onTimerReset() }
-    LaunchedEffect(progress.done) { if (progress.done) callbacks.onComplete() }
+    LaunchedEffect(progress.done) {
+        if (progress.done) {
+            haptics.success()
+            callbacks.onComplete()
+        }
+    }
 
     MissionStageScaffold(
         title = stringResource(R.string.mission_step_title),

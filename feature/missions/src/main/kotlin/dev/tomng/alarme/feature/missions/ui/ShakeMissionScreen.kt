@@ -38,6 +38,8 @@ fun ShakeMissionScreen(
     val count by tracker.count.collectAsState()
     val goal = mission.count.coerceAtLeast(1)
 
+    val haptics = rememberMissionHaptics()
+
     DisposableEffect(tracker) {
         tracker.start()
         onDispose { tracker.stop() }
@@ -47,7 +49,10 @@ fun ShakeMissionScreen(
 
     if (count >= goal) {
         // Fire once from composition: the counter is monotonic until reset.
-        LaunchedEffect(tracker) { callbacks.onComplete() }
+        LaunchedEffect(tracker) {
+            haptics.success()
+            callbacks.onComplete()
+        }
     }
 
     MissionStageScaffold(

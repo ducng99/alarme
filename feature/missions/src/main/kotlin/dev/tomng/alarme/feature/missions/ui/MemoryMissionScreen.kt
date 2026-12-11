@@ -22,8 +22,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -51,7 +49,7 @@ fun MemoryMissionScreen(
     engine: MemoryMissionEngine = remember { MemoryMissionEngine() },
 ) {
     var state by remember { mutableStateOf(engine.start(mission)) }
-    val haptics = LocalHapticFeedback.current
+    val haptics = rememberMissionHaptics()
 
     // The memorize flash, then a beat of nothing, then play.
     LaunchedEffect(state.round) {
@@ -128,17 +126,12 @@ fun MemoryMissionScreen(
                     onClick = {
                         callbacks.onTimerReset()
                         val next = engine.tap(state, index)
-                        val haptic =
-                            when {
-                                next.board.remaining < state.board.remaining ->
-                                    HapticFeedbackType.Confirm
+                        when {
+                            next.board.remaining < state.board.remaining -> haptics.success()
 
-                                next.board.tiles[index].state ==
-                                    MemoryMissionEngine.TileState.WRONG -> HapticFeedbackType.Reject
-
-                                else -> null
-                            }
-                        haptic?.let(haptics::performHapticFeedback)
+                            next.board.tiles[index].state == MemoryMissionEngine.TileState.WRONG ->
+                                haptics.error()
+                        }
                         state = next
                     },
                     enabled = state.phase == MemoryMissionEngine.Phase.PLAYING,

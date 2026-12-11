@@ -67,6 +67,7 @@ fun PhotoMissionScreen(
                 ui.references.load(mission.photoPath)?.let { ReferenceState.Ready(it) }
                     ?: ReferenceState.Missing
         }
+    val haptics = rememberMissionHaptics()
     var capturing by remember { mutableStateOf(false) }
     var result by remember { mutableStateOf(CaptureResult.NONE) }
 
@@ -118,7 +119,12 @@ fun PhotoMissionScreen(
                                             DHash.matches(target.hash, hash) -> CaptureResult.MATCH
                                             else -> CaptureResult.MISMATCH
                                         }
-                                    if (result == CaptureResult.MATCH) callbacks.onComplete()
+                                    if (result == CaptureResult.MATCH) {
+                                        haptics.success()
+                                        callbacks.onComplete()
+                                    } else {
+                                        haptics.error()
+                                    }
                                 }
                             }
                         },

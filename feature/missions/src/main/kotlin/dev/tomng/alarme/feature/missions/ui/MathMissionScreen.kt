@@ -60,15 +60,13 @@ fun MathMissionScreen(
     var input by rememberSaveable { mutableStateOf("") }
     var wrong by rememberSaveable { mutableStateOf(false) }
     var attempts by rememberSaveable { mutableIntStateOf(0) }
-    val haptics = LocalHapticFeedback.current
+    val haptics = rememberMissionHaptics()
 
     val answer: (Long?) -> Unit = { value ->
         callbacks.onTimerReset()
         wrong = value == null || !engine.check(question, value)
         attempts++
-        haptics.performHapticFeedback(
-            if (wrong) HapticFeedbackType.Reject else HapticFeedbackType.Confirm,
-        )
+        if (wrong) haptics.error() else haptics.success()
         if (!wrong) {
             if (round + 1 >= mission.rounds) {
                 callbacks.onComplete()

@@ -21,8 +21,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
@@ -65,10 +63,8 @@ fun TypingMissionScreen(
         }
     }
 
-    val haptics = LocalHapticFeedback.current
-    LaunchedEffect(roundComplete) {
-        if (roundComplete) haptics.performHapticFeedback(HapticFeedbackType.Confirm)
-    }
+    val haptics = rememberMissionHaptics()
+    LaunchedEffect(roundComplete) { if (roundComplete) haptics.success() }
 
     val answer = { if (roundComplete) advance() }
     val focusRequester = remember { FocusRequester() }

@@ -47,7 +47,13 @@ fun BarcodeMissionScreen(
     val registered = mission.barcodeValue
     val scannedValue = scanned
     val matched = scannedValue != null && BarcodeMatcher.matches(registered, scannedValue)
-    LaunchedEffect(matched) { if (matched) callbacks.onComplete() }
+    val haptics = rememberMissionHaptics()
+    LaunchedEffect(matched) {
+        if (matched) {
+            haptics.success()
+            callbacks.onComplete()
+        }
+    }
 
     val message =
         when {
