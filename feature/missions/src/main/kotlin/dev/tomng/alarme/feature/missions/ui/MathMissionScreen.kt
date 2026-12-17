@@ -67,13 +67,13 @@ fun MathMissionScreen(
         wrong = value == null || !engine.check(question, value)
         attempts++
         if (wrong) haptics.error() else haptics.success()
+        input = ""
         if (!wrong) {
             if (round + 1 >= mission.rounds) {
                 callbacks.onComplete()
             } else {
                 round++
                 question = engine.nextQuestion(mission.difficulty)
-                input = ""
             }
         }
     }
